@@ -1,0 +1,174 @@
+{
+  "activationEvents": [
+    "onView:promptOptimizer.view",
+    "onCommand:promptOptimizer.open",
+    "onCommand:promptOptimizer.addCurrentFile",
+    "onCommand:promptOptimizer.addFiles",
+    "onCommand:promptOptimizer.setApiKey"
+  ],
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "promptOptimizer.open",
+        "title": "Prompt Optimizer: 打开优化面板"
+      },
+      {
+        "command": "promptOptimizer.addCurrentFile",
+        "title": "Prompt Optimizer: 把当前文件加入上下文"
+      },
+      {
+        "command": "promptOptimizer.addFiles",
+        "title": "Prompt Optimizer: 选择文件加入上下文"
+      },
+      {
+        "command": "promptOptimizer.optimizeSelection",
+        "title": "Prompt Optimizer: 用选中文字优化 Prompt"
+      },
+      {
+        "command": "promptOptimizer.setApiKey",
+        "title": "Prompt Optimizer: 设置 DeepSeek API Key"
+      },
+      {
+        "command": "promptOptimizer.clearApiKey",
+        "title": "Prompt Optimizer: 清除 DeepSeek API Key"
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "promptOptimizer.autoOptimize": {
+          "default": true,
+          "description": "输入停顿后自动优化。本地引擎免费；DeepSeek 引擎每次自动优化都会调用一次 API。",
+          "type": "boolean"
+        },
+        "promptOptimizer.autoOptimizeDelayMs": {
+          "default": 1800,
+          "description": "自动优化的停顿时间（毫秒）。",
+          "minimum": 800,
+          "type": "number"
+        },
+        "promptOptimizer.baseUrl": {
+          "default": "https://maas-api.antdigital.com/v1",
+          "description": "OpenAI 兼容接口基础地址。默认蚂蚁数科 DTMaaS；也可以改成其他 OpenAI 兼容服务。",
+          "type": "string"
+        },
+        "promptOptimizer.engine": {
+          "default": "deepseek",
+          "description": "优化引擎。默认 DeepSeek；没填 Key 或调用失败时自动回退到本地规则。",
+          "enum": [
+            "deepseek",
+            "local"
+          ],
+          "enumDescriptions": [
+            "调用 DeepSeek Flash 优化（需要 API Key，会消耗第三方平台余额）",
+            "只用本地规则模板优化（免 Key、离线、不花钱）"
+          ],
+          "type": "string"
+        },
+        "promptOptimizer.maxFileChars": {
+          "default": 12000,
+          "description": "每个文件最多发送/分析的字符数，超出部分截断。",
+          "minimum": 1000,
+          "type": "number"
+        },
+        "promptOptimizer.model": {
+          "default": "deepseek-v4.1-flash-1214",
+          "description": "模型名。默认只用 DeepSeek 新的 Flash 模型。",
+          "type": "string"
+        },
+        "promptOptimizer.outputLanguage": {
+          "default": "zh",
+          "description": "优化后 prompt 的语言。",
+          "enum": [
+            "zh",
+            "en"
+          ],
+          "type": "string"
+        },
+        "promptOptimizer.sendFileContent": {
+          "default": true,
+          "description": "用 DeepSeek 时是否发送文件内容（截断后）。关掉则只发送文件路径和结构摘要，更省钱也更私密，但优化质量会下降。",
+          "type": "boolean"
+        }
+      },
+      "title": "Prompt Optimizer for Antigravity"
+    },
+    "keybindings": [
+      {
+        "command": "promptOptimizer.open",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+alt+o"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "promptOptimizer.addCurrentFile",
+          "group": "navigation@90"
+        },
+        {
+          "command": "promptOptimizer.optimizeSelection",
+          "group": "navigation@91",
+          "when": "editorHasSelection"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "promptOptimizer.addFiles",
+          "group": "navigation@90"
+        }
+      ]
+    },
+    "views": {
+      "promptOptimizer": [
+        {
+          "id": "promptOptimizer.view",
+          "name": "优化 Prompt",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/icon.svg",
+          "id": "promptOptimizer",
+          "title": "Prompt Optimizer"
+        }
+      ]
+    }
+  },
+  "description": "选好文件、写完粗糙 prompt 后，自动用 DeepSeek Flash（或本地规则）把它优化成结构化、可执行的 Antigravity 任务 prompt。",
+  "displayName": "Prompt Optimizer for Antigravity",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "keywords": [
+    "antigravity",
+    "prompt",
+    "deepseek",
+    "optimizer"
+  ],
+  "license": "MIT",
+  "main": "./src/extension.js",
+  "name": "prompt-optimizer-for-antigravity",
+  "publisher": "buff-up",
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package",
+    "test": "node test/optimizer.test.js"
+  },
+  "version": "0.1.0",
+  "author": "buff-up",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buff-up/prompt-optimizer-for-antigravity.git"
+  },
+  "homepage": "https://github.com/buff-up/prompt-optimizer-for-antigravity#readme",
+  "bugs": {
+    "url": "https://github.com/buff-up/prompt-optimizer-for-antigravity/issues"
+  }
+}
