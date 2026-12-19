@@ -185,6 +185,7 @@ class PromptOptimizerView {
         }
         case 'setApiKey':
           await setApiKey(this.context);
+          if (this.onKeyChanged) await this.onKeyChanged();
           await this.pushState();
           break;
       }
@@ -353,12 +354,55 @@ async function setApiKey(context) {
   if (key && key.trim()) {
     await context.secrets.store(SECRET_KEY, key.trim());
     vscode.window.showInformationMessage('Prompt Optimizer：API Key 已保存到本机安全存储。');
+    return true;
   }
+  return false;
 }
 
 function activate(context) {
   const provider = new PromptOptimizerView(context);
+
+  // 状态栏常驻显示插件在不在、用的哪个引擎，避免「装了却看不见」。
+  const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90);
+  statusBar.command = 'promptOptimizer.open';
+  const refreshStatusBar = async () => {
+    const engine = cfg().get('engine', 'deepseek');
+    const hasKey = Boolean(await context.secrets.get(SECRET_KEY));
+    if (engine === 'local') {
+      statusBar.text = '$(sparkle) Prompt优化: 本地';
+      statusBar.tooltip = 'Prompt Optimizer 已加载，当前用本地规则。点这里打开面板，在面板里输入才会优化（原生 Agent 输入框不会变）。';
+      statusBar.backgroundColor = undefined;
+    } else if (hasKey) {
+      statusBar.text = '$(sparkle) Prompt优化: DeepSeek';
+      statusBar.tooltip = `Prompt Optimizer 已加载，DeepSeek Key 已填（${cfg().get('model', 'deepseek-v4.1-flash-1214')}）。点这里打开面板，在面板里输入才会优化。`;
+      statusBar.backgroundColor = undefined;
+    } else {
+      statusBar.text = '$(warning) Prompt优化: 未填 Key';
+      statusBar.tooltip = 'Prompt Optimizer 已加载，但还没填 DeepSeek API Key，现在只走本地规则。点这里打开面板，点「设置 API Key」填一次。';
+      statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+    }
+    statusBar.show();
+  };
+  refreshStatusBar();
+  provider.onKeyChanged = refreshStatusBar;
+
+  // 首次激活（或升级到带状态栏的版本）弹一次说明，之后不再打扰。
+  if (!context.globalState.get('promptOptimizer.welcomedV011')) {
+    context.globalState.update('promptOptimizer.welcomedV011', true);
+    vscode.window.showInformationMessage(
+      'Prompt Optimizer 已加载：它不会出现在模型列表里，右下角状态栏能看到它。在插件面板里输入才会自动优化，原生 Agent 输入框不会变。',
+      '打开面板', '设置 API Key',
+    ).then(async (choice) => {
+      if (choice === '打开面板') await provider.focus();
+      else if (choice === '设置 API Key') { await setApiKey(context); await refreshStatusBar(); await provider.pushState(); }
+    });
+  }
+
   context.subscriptions.push(
+    statusBar,
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('promptOptimizer')) { refreshStatusBar(); provider.pushState(); }
+    }),
     vscode.window.registerWebviewViewProvider('promptOptimizer.view', provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
@@ -380,10 +424,15 @@ function activate(context) {
       if (text) provider.pendingPrompt = text;
       await provider.addUris([editor.document.uri]);
     }),
-    vscode.commands.registerCommand('promptOptimizer.setApiKey', () => setApiKey(context)),
+    vscode.commands.registerCommand('promptOptimizer.setApiKey', async () => {
+      await setApiKey(context);
+      await refreshStatusBar();
+      await provider.pushState();
+    }),
     vscode.commands.registerCommand('promptOptimizer.clearApiKey', async () => {
       await context.secrets.delete(SECRET_KEY);
       vscode.window.showInformationMessage('Prompt Optimizer：API Key 已清除。');
+      await refreshStatusBar();
       await provider.pushState();
     }),
   );
