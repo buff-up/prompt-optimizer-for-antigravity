@@ -1,10 +1,10 @@
 # Prompt Optimizer for Antigravity
 
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+![version](https://img.shields.io/badge/version-0.1.1-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Antigravity](https://img.shields.io/badge/Google%20Antigravity-extension-orange)
 
-**当前版本：v0.1.0**（2026-12-18，更新记录见 [CHANGELOG.md](CHANGELOG.md)）
+**当前版本：v0.1.1**（2026-12-19，更新记录见 [CHANGELOG.md](CHANGELOG.md)）
 
 给 Google Antigravity IDE 用的小插件：选好文件、写完一句话粗糙需求，停顿一下就自动优化成结构化的任务 prompt，再复制粘贴到 Antigravity 的 Agent 输入框。
 
@@ -22,7 +22,7 @@
 
 ## 安装
 
-先到 [Releases](https://github.com/buff-up/prompt-optimizer-for-antigravity/releases) 下载 `prompt-optimizer-for-antigravity-0.1.0.vsix`，然后：
+先到 [Releases](https://github.com/buff-up/prompt-optimizer-for-antigravity/releases) 下载 `prompt-optimizer-for-antigravity-0.1.1.vsix`，然后：
 
 1. 打开 Antigravity IDE → 左侧扩展图标（或 `Ctrl+Shift+X`）
 2. 扩展面板右上角 `...` → **Install from VSIX...**

@@ -1,5 +1,6 @@
 {
   "activationEvents": [
+    "onStartupFinished",
     "onView:promptOptimizer.view",
     "onCommand:promptOptimizer.open",
     "onCommand:promptOptimizer.addCurrentFile",
@@ -161,7 +162,7 @@
     "package": "npx --yes @vscode/vsce package",
     "test": "node test/optimizer.test.js"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "buff-up",
   "repository": {
     "type": "git",
